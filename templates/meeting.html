@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>До встречи 💖</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- ВОТ ПРАВИЛЬНАЯ СТРОЧКА ДЛЯ PNG -->
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+</head>
+<body>
+  <div class="card">
+    <h2>Договорились! ✨</h2>
+    <p>Ты выбрала: <strong>{{ chosen }}</strong></p>
+    <p style="margin-top: 20px;">
+      Я уже получил твой ответ и готовлю для нас уютный вечер.
+      Я напишу тебе в Дискорд за час до этого времени. Обещаю, это будет незабываемо. 💖
+    </p>
+    <div style="font-size: 50px; margin-top: 20px;">🥂</div>
+  </div>
+</body>
+</html>

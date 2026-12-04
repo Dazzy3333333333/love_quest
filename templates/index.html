@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Маленькое приключение 💛</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- Если у тебя файл favicon.png, то type должен быть image/png -->
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+</head>
+<body>
+  <div class="card">
+    <h1>Привет 👋</h1>
+    <p>У меня для тебя маленький сюрприз. Это займёт 2 минуты.</p>
+    <a class="btn" href="{{ url_for('step', step_id=0) }}">Начать</a>
+  </div>
+</body>
+</html>

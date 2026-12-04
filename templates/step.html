@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шаг к тебе ✨</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- Иконка: убрали 'shortcut', убрали 'x-icon', поставили 'png' -->
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+</head>
+<body>
+  <div class="card" id="quest-card">
+
+    <!-- Отрисовка обычных картинок и гифок для шагов с картинками -->
+    {% if step.type != "drag" %}
+        {% if step.img.endswith('.gif') %}
+            <img src="{{ url_for('static', filename='img/' + step.img) }}" alt="gif" class="gif-photo">
+        {% else %}
+            <div class="image-container">
+                <img src="{{ url_for('static', filename='img/' + step.img) }}" alt="фото" class="photo" id="main-photo">
+                {% if step.type == "click" %}
+                    <div id="hidden-heart" style="left: {{ step.click_x }}%; top: {{ step.click_y }}%;"></div>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <p class="text" id="quest-text">{{ step.text }}</p>
+
+    <!-- МЕХАНИКА: Ввод текста -->
+    {% if step.type == "input" %}
+        <form method="post" class="input-form">
+            <input type="text" name="user_input" class="input" placeholder="Введи слово..." required autocomplete="off">
+            <button class="btn" type="submit">Проверить</button>
+        </form>
+        {% if error %}
+            <p class="error-text" id="error-msg">{{ error }}</p>
+        {% endif %}
+
+    <!-- МЕХАНИКА: Выбор варианта -->
+    {% elif step.type == "choice" %}
+        <form method="post" class="options-form">
+            {% for option in step.options %}
+                <button class="btn option-btn" type="submit" name="option" value="{{ option.value }}">
+                    {{ option.label }}
+                </button>
+            {% endfor %}
+        </form>
+
+    <!-- МЕХАНИКА: Клик по скрытому объекту -->
+    {% elif step.type == "click" %}
+        <form method="post" id="click-form" style="display: none;">
+            <button class="btn" type="submit">Дальше →</button>
+        </form>
+        <p class="success-text" id="success-msg" style="display: none; color: #4ade80; font-weight: bold;">{{ step.success_text }}</p>
+
+    <!-- МЕХАНИКА: Перетаскивание с коллажем -->
+    {% elif step.type == "drag" %}
+
+        <!-- Коллаж с фото -->
+        <div class="distance-collage">
+            <div class="photo-half">
+                <img src="{{ url_for('static', filename='img/me.jpg') }}" alt="Я" class="collage-img">
+                <span class="photo-label">Я</span>
+            </div>
+            <div class="heart-connector">✨</div>
+            <div class="photo-half">
+                <img src="{{ url_for('static', filename='img/her.jpg') }}" alt="Ты" class="collage-img">
+                <span class="photo-label">Ты</span>
+            </div>
+        </div>
+
+        <!-- Зона перетаскивания -->
+        <div class="drag-area">
+            <div class="heart-drag" id="draggable-heart">❤️</div>
+            <div class="envelope" id="drop-zone">✉️</div>
+        </div>
+
+        <form method="post" id="drag-form" style="display: none; margin-top: 15px;">
+            <button class="btn" type="submit">Отправить сердечко! 💌</button>
+        </form>
+<!-- НОВАЯ МЕХАНИКА: Убегающее сердечко -->
+    {% elif step.type == "runaway" %}
+        <div id="runaway-area" style="height: 200px; position: relative; background: rgba(0,0,0,0.2); border-radius: 15px; overflow: hidden; margin: 20px 0;">
+            <div id="runaway-heart" style="position: absolute; font-size: 40px; cursor: pointer; transition: 0.1s ease-out; left: 50%; top: 50%; transform: translate(-50%, -50%);">❤️</div>
+        </div>
+        <form method="post" id="runaway-form" style="display: none;">
+            <button class="btn" type="submit">Я поймала! 🎉</button>
+        </form>
+
+    <!-- ФИНАЛЬНЫЙ ШАГ с выбором даты -->
+    {% elif step.type == "datetime_input" %}
+        <form method="post" class="datetime-form">
+            <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 15px;">
+                <input type="date" name="meet_date" class="input" required style="color-scheme: dark;">
+                <input type="time" name="meet_time" class="input" required style="color-scheme: dark;">
+            </div>
+            <input type="text" name="meet_address" class="input" placeholder="Город, улица, дом, квартира (для доставки)" required style="margin-bottom: 15px;">
+            <button class="btn" type="submit">Отправить</button>
+        </form>
+    <!-- Обычный шаг (финал) -->
+    {% else %}
+        <form method="post">
+            <button class="btn" type="submit">{{ step.btn_text }}</button>
+        </form>
+    {% endif %}
+
+    <p class="progress">Шаг {{ step_id + 1 }} из {{ total }}</p>
+  </div>
+
+ <script>
+    // Логика для клика
+    const hiddenHeart = document.getElementById('hidden-heart');
+    if (hiddenHeart) {
+      hiddenHeart.addEventListener('click', () => {
+        hiddenHeart.style.display = 'none';
+        document.getElementById('success-msg').style.display = 'block';
+        document.getElementById('quest-text').style.opacity = '0.5';
+        document.getElementById('click-form').style.display = 'block';
+      });
+    }
+
+    // НОВАЯ УЛУЧШЕННАЯ ЛОГИКА ПЕРЕТАСКИВАНИЯ
+    const heart = document.getElementById('draggable-heart');
+    const dropZone = document.getElementById('drop-zone');
+    const dragArea = document.querySelector('.drag-area'); // Наш контейнер
+
+    if (heart && dropZone && dragArea) {
+      let isDragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      const startDrag = (e) => {
+        isDragging = true;
+        heart.style.cursor = 'grabbing';
+        heart.style.animation = 'none';
+
+        // Получаем координаты мыши/пальца
+        let clientX = e.clientX || e.touches[0].clientX;
+        let clientY = e.clientY || e.touches[0].clientY;
+
+        // Вычисляем, за какую именно точку мы схватили сердечко
+        const rect = heart.getBoundingClientRect();
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+
+        // Делаем сердечко абсолютно позиционированным ВНУТРИ drag-area
+        heart.style.position = 'absolute';
+        // Задаем координаты относительно контейнера
+        heart.style.left = (rect.left - dragArea.getBoundingClientRect().left) + 'px';
+        heart.style.top = (rect.top - dragArea.getBoundingClientRect().top) + 'px';
+
+        e.preventDefault();
+      };
+
+      const onDrag = (e) => {
+        if (!isDragging) return;
+
+        let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        if (!clientX) return; // Защита от багов
+
+        // Считаем новые координаты для сердечка
+        const dragRect = dragArea.getBoundingClientRect();
+        heart.style.left = (clientX - dragRect.left - offsetX) + 'px';
+        heart.style.top = (clientY - dragRect.top - offsetY) + 'px';
+
+        e.preventDefault();
+      };
+
+      const stopDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        heart.style.cursor = 'grab';
+        heart.style.animation = 'pulse 1.5s infinite';
+
+        // Проверяем, попали ли мы в конверт
+        let clientX = e.clientX || (e.changedTouches && e.changedTouches[0].clientX);
+        let clientY = e.clientY || (e.changedTouches && e.changedTouches[0].clientY);
+
+        const dropRect = dropZone.getBoundingClientRect();
+
+        // Если курсор внутри рамок конверта
+        if (
+          clientX >= dropRect.left && clientX <= dropRect.right &&
+          clientY >= dropRect.top && clientY <= dropRect.bottom
+        ) {
+          // Успех!
+          heart.style.display = 'none';
+          dropZone.textContent = '💌';
+          dropZone.style.borderColor = '#4ade80';
+          document.getElementById('drag-form').style.display = 'block';
+          document.getElementById('quest-text').textContent = "Ты отправила сердечко! Я обязательно его получу.";
+        } else {
+          // Если промахнулись, возвращаем на место
+          heart.style.position = 'static';
+        }
+      };
+
+      heart.addEventListener('mousedown', startDrag);
+      document.addEventListener('mousemove', onDrag);
+      document.addEventListener('mouseup', stopDrag);
+
+      heart.addEventListener('touchstart', startDrag, {passive: false});
+      document.addEventListener('touchmove', onDrag, {passive: false});
+      document.addEventListener('touchend', stopDrag);
+    }
+     // ЛОГИКА: Убегающее сердечко
+    const runawayArea = document.getElementById('runaway-area');
+    const runawayHeart = document.getElementById('runaway-heart');
+    if (runawayArea && runawayHeart) {
+      let caught = false;
+
+      const moveHeart = (e) => {
+        if (caught) return;
+        let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        if (!clientX) return;
+
+        const rect = runawayArea.getBoundingClientRect();
+        const heartRect = runawayHeart.getBoundingClientRect();
+
+        const heartCenterX = heartRect.left + heartRect.width / 2;
+        const heartCenterY = heartRect.top + heartRect.height / 2;
+        const dist = Math.hypot(clientX - heartCenterX, clientY - heartCenterY);
+
+        if (dist < 50) {
+          const newX = Math.random() * (rect.width - 40);
+          const newY = Math.random() * (rect.height - 40);
+          runawayHeart.style.left = newX + 'px';
+          runawayHeart.style.top = newY + 'px';
+          runawayHeart.style.transform = 'none';
+        }
+      };
+
+      runawayHeart.addEventListener('click', () => {
+        caught = true;
+        runawayHeart.style.transform = 'scale(1.5)';
+        runawayHeart.style.opacity = '0.5';
+        document.getElementById('quest-text').textContent = "Ура! Ты поймала мое сердечко! 💖";
+        document.getElementById('runaway-form').style.display = 'block';
+      });
+
+      runawayArea.addEventListener('mousemove', moveHeart);
+      runawayArea.addEventListener('touchmove', moveHeart, {passive: false});
+    }
+  </script>
+</body>
+</html>

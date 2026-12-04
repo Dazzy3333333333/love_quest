@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Финальный шаг</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- Иконка PNG -->
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+  <!-- Иконка ICO (на всякий случай) -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+  <div class="card">
+    <h2>Ты дошла до конца 💛</h2>
+    <p>Теперь самое главное. Выбери удобное время для нашего видео-свидания:</p>
+    <form method="post">
+      <div class="dates">
+        {% for d in dates %}
+          <label class="date-option">
+            <input type="radio" name="date" value="{{ d.id }}" required>
+            {{ d.label }}
+          </label>
+        {% endfor %}
+      </div>
+      <p>И оставь адрес, куда я смогу заказать нам что-то вкусное (если тебе комфортно):</p>
+      <input type="text" name="address" placeholder="Город, улица, дом, квартира" class="input">
+      <button class="btn" type="submit">Завершить</button>
+    </form>
+  </div>
+</body>
+</html>
