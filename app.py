@@ -1,16 +1,18 @@
-TELEGRAM_TOKEN = "9089550200:AAH4s5JnjXbKvxKTlG9hPXY3WShZxOnX4OI" # Токен, который прислал BotFather
-TELEGRAM_CHAT_ID = "949497612" # ID, который прислал userinfobot
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
 
 from flask import Flask, render_template, request, redirect, url_for, session
 from datetime import datetime
 import json, os
 import requests
+import os
+
 
 app = Flask(__name__)
 app.secret_key = "love-quest-secret-2024"  # поменяй на что-то своё
-TELEGRAM_TOKEN = "9089550200:AAH4s5JnjXbKvxKTlG9hPXY3WShZxOnX4OI"
-TELEGRAM_CHAT_ID = "949497612"
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
