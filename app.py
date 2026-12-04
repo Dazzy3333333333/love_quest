@@ -1,10 +1,6 @@
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
-
-
 from flask import Flask, render_template, request, redirect, url_for, session
 from datetime import datetime
-import json, os
+import json
 import requests
 import os
 
